@@ -4,6 +4,26 @@
 (function(){
 "use strict";
 
+// 🆕 Menu photos — approved layout: name/price/ADD left, 84px square photo right.
+// No/invalid/failed image → the existing compact row (ctrl back on the right).
+// Ordering never depends on the image: ctrl is attached BEFORE the image loads.
+function _hodPhotoRow(row,ctrl,item){
+  var url=item&&item.imageUrl;
+  if(typeof url!=='string'||!/^https:\/\//i.test(url)){row.appendChild(ctrl);return;}
+  var info=row.firstElementChild;
+  if(!info){row.appendChild(ctrl);return;}
+  row.classList.add('wv-has-photo');
+  ctrl.style.marginTop='10px';
+  info.appendChild(ctrl);
+  var fig=document.createElement('div');fig.className='wv-photo';
+  var img=document.createElement('img');
+  img.alt='';img.width=84;img.height=84;img.loading='lazy';img.decoding='async';
+  img.style.objectFit=item.imageFit==='contain'?'contain':'cover';
+  img.onerror=function(){try{if(fig.parentNode)fig.parentNode.removeChild(fig);row.classList.remove('wv-has-photo');ctrl.style.marginTop='';row.appendChild(ctrl);}catch(e){}};
+  img.src=url;
+  fig.appendChild(img);row.appendChild(fig);
+}
+
 function renderWalletPage(bookingRef){
   var wrap=document.createElement('div');
   wrap.className='hod-wallet-v2';
@@ -27,6 +47,10 @@ function renderWalletPage(bookingRef){
       // ADD button — bold red with yellow text
       +'.hod-wallet-v2 .wv-add{padding:9px 22px !important;border-radius:10px !important;background:#000000 !important;border:2px solid #000 !important;color:#FF90E8 !important;font-size:13px !important;font-weight:900 !important;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;font-family:var(--ff);box-shadow:0 2px 10px rgba(184,50,39,.35);transition:transform .15s,box-shadow .15s;}'
       +'.hod-wallet-v2 .wv-add:active{transform:scale(.96);}'
+      +'.hod-wallet-v2 .wv-photo{width:84px;height:84px;flex:0 0 84px;border:2px solid #000;border-radius:10px;overflow:hidden;background:#F4F4F0;align-self:center;}'
+      +'.hod-wallet-v2 .wv-photo img{display:block;width:100%;height:100%;background:#fff;}'
+      +'.hod-wallet-v2 .wv-has-photo .wv-add{min-height:44px !important;min-width:96px;}'
+      +'.hod-wallet-v2 .wv-has-photo .wv-qbtn{width:44px !important;height:44px !important;}'
       +'.hod-wallet-v2 .wv-add:hover{background:#FF90E8 !important;color:#000000 !important;border-color:#FF90E8 !important;}'
       // Qty stepper buttons
       +'.hod-wallet-v2 .wv-qbtn{width:32px !important;height:32px !important;border-radius:8px !important;background:#F4F4F0 !important;border:2px solid #000 !important;color:#000 !important;font-size:16px !important;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--ff);}'
@@ -764,7 +788,7 @@ function renderWalletPage(bookingRef){
           };
           ctrl.appendChild(minB);ctrl.appendChild(qtySpan);ctrl.appendChild(plusB);
         }
-        row.appendChild(ctrl);listWrap.appendChild(row);
+        _hodPhotoRow(row,ctrl,item);listWrap.appendChild(row);
       });
     }
 
@@ -2698,7 +2722,7 @@ function renderWalletPage(bookingRef){
           };})(key,item,catObj.cat);
           ctrl.appendChild(minB);ctrl.appendChild(qtySpan);ctrl.appendChild(plusB);
         }
-        row.appendChild(ctrl);itemsDiv.appendChild(row);
+        _hodPhotoRow(row,ctrl,item);itemsDiv.appendChild(row);
       });
     }
 
