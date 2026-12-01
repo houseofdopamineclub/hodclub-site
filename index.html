@@ -601,12 +601,7 @@ html,body{background:var(--bg);color:#000;font-family:var(--ff);min-height:100vh
      screen). `defer` preserves execution order and runs them before
      DOMContentLoaded, where _hodBootFirebase() re-initialises Firestore and
      re-renders so deep links (?wallet=, ?verify=) hydrate immediately. -->
-<script defer src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js" crossorigin="anonymous"></script>
-<script defer src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
-<script defer src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
-<script defer src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js" crossorigin="anonymous"></script>
-<!-- 🆕 2026-05-28 v3.137 — L1 App Check (reCAPTCHA Enterprise). Compat CDN. -->
-<script defer src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-check-compat.js" crossorigin="anonymous"></script>
+<script defer src="/hod-client-sdk.js"></script>
 <!-- PWA Meta Tags -->
 <meta name="theme-color" content="#FF90E8"/>
 <meta name="mobile-web-app-capable" content="yes"/>
@@ -796,7 +791,7 @@ var RAZORPAY_KEY = "rzp_live_Sgf6ON1mQY95kT";
 //     ~5 seconds, so the bartender will see the green tick anyway.
 //
 // Endpoints (asia-south1):
-var HOD_FUNCTIONS_BASE = 'https://asia-south1-hod-tickets.cloudfunctions.net';
+var HOD_FUNCTIONS_BASE = 'https://api.hodclub.in';
 // V2 Mon 11 May — call createWalletOrder (NOT createOrder). The new
 // endpoint writes a server-side {orderId → coverRef, amount, kind} ledger
 // so verifyRechargePayment + razorpayWebhook can resolve the wallet
@@ -1369,7 +1364,7 @@ function _hodFlattenRounds(rounds){
 // ⚡ ZEPTOMAIL CLOUD FUNCTION URL (10,000 free emails/month)
 // Hosted in the separate `hod-tickets` Firebase project.
 // ══════════════════════════════════════════════════
-var CLOUD_FN_EMAIL_URL = "https://asia-south1-hod-tickets.cloudfunctions.net/sendBookingEmailSecure";
+var CLOUD_FN_EMAIL_URL = HOD_FUNCTIONS_BASE + "/sendBookingEmailSecure";
 
 // ── ZeptoMail-only email sender. NO fallback (the old EmailJS path was
 // firing the wrong "Gmail" template to customers whenever ZeptoMail had
@@ -1396,7 +1391,7 @@ function _HOD_sendMail(params){
 
 // ── HOD POS WhatsApp sender — fires templated message via POS API (Meta Cloud API)
 // Set _HOD_POS_API to your published POS API URL (e.g. https://your-app.replit.app/api/whatsapp/send-template)
-var _HOD_POS_API = 'https://asia-south1-hod-tickets.cloudfunctions.net/sendBookingWhatsApp';
+var _HOD_POS_API = HOD_FUNCTIONS_BASE + '/sendBookingWhatsApp';
 function _HOD_sendWhatsAppTemplate(bookingRef, walletSecret){
   try{
     if(!bookingRef || !walletSecret || !_HOD_POS_API) return Promise.resolve({ok:false});
@@ -5059,9 +5054,27 @@ function renderPublicMenu(){
     b.textContent=t[1];
     b.style.cssText='flex:1;padding:10px 4px;font-family:var(--ff);font-weight:800;font-size:12px;letter-spacing:1px;border:2px solid #000;border-radius:8px;cursor:pointer;'
       +(on?'background:#FF90E8;color:#000;box-shadow:2px 2px 0 #000;':'background:#fff;color:#000;');
-    b.onclick=function(){S._menuTab=t[0];render();};
+    b.onclick=function(){S._menuTab=t[0];S._menuQ='';render();};
     tabBar.appendChild(b);
   });
+  // 🆕 2026-12-01 (owner) — SEARCH: one box that searches ALL tabs (food,
+  // liquor, NAB, smoke) by item name. Typing only repaints the list (build()),
+  // never the whole page, so the keyboard stays open.
+  if(typeof S._menuQ!=='string')S._menuQ='';
+  var sWrap=document.createElement('div');
+  sWrap.style.cssText='position:sticky;top:8px;z-index:5;display:flex;gap:6px;margin-bottom:10px;';
+  var sIn=document.createElement('input');
+  sIn.type='search';sIn.value=S._menuQ;sIn.placeholder='🔍 Search drink or dish';
+  sIn.setAttribute('autocomplete','off');sIn.setAttribute('spellcheck','false');sIn.setAttribute('aria-label','Search the menu');
+  sIn.style.cssText='flex:1;min-width:0;height:46px;padding:0 14px;font-family:var(--ff);font-weight:800;font-size:16px;color:#000;background:#fff;border:2px solid #000;border-radius:8px;box-shadow:2px 2px 0 #000;outline:none;';
+  var sClr=document.createElement('button');
+  sClr.type='button';sClr.textContent='CLEAR';
+  sClr.style.cssText='flex:none;height:46px;padding:0 12px;font-family:var(--ff);font-weight:800;font-size:12px;border:2px solid #000;border-radius:8px;background:#fff;color:#000;cursor:pointer;'+(S._menuQ?'':'display:none;');
+  sIn.oninput=function(){S._menuQ=sIn.value;sClr.style.display=S._menuQ?'':'none';tabBar.style.opacity=S._menuQ.trim()?'.45':'1';build();};
+  sClr.onclick=function(){S._menuQ='';sIn.value='';sClr.style.display='none';tabBar.style.opacity='1';build();try{sIn.focus();}catch(e){}};
+  sWrap.appendChild(sIn);sWrap.appendChild(sClr);
+  wrap.appendChild(sWrap);
+  if(S._menuQ.trim())tabBar.style.opacity='.45';
   wrap.appendChild(tabBar);
   // ── Content — id is LOAD-BEARING: it arms the venueMenu poll gate + the
   // posMenuOverrides live listener (both look for this exact element).
@@ -5071,16 +5084,41 @@ function renderPublicMenu(){
   function build(){
     try{
       content.innerHTML='';
-      var data=hodGetMenuByTab(S._menuTab)||[];
+      var _norm=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();};
+      var q=_norm(S._menuQ), qWords=q?q.split(' '):[], qSq=q.replace(/ /g,'');
+      var _hit=function(it,cat){
+        if(!qWords.length)return true;
+        var hay=_norm(it.n+' '+(it.sub||'')+(_catMode?' '+cat:''));
+        if(qWords.every(function(w){return hay.indexOf(w)>=0;}))return true;
+        return qSq.length>=3&&_norm(it.n).replace(/ /g,'').indexOf(qSq)>=0;
+      };
+      var tabsToRead=qWords.length?TABS_DEF:[[S._menuTab,'']];
       var cats=[];
-      data.forEach(function(c){
-        // hide override-OOS items (item-level oos already stripped upstream)
-        var v=(c.items||[]).filter(function(it){var ov=_ovFor(it.n);return !(ov&&ov.outOfStock);});
-        if(v.length)cats.push({cat:c.cat,items:v});
-      });
+      // Match item names first; only if nothing matches, also match section
+      // names (so "whisky" or "cocktails" still lists that whole section).
+      var _catMode=false;
+      var _collect=function(){cats=[];tabsToRead.forEach(function(td){
+        var data=hodGetMenuByTab(td[0])||[];
+        data.forEach(function(c){
+          // hide override-OOS items (item-level oos already stripped upstream)
+          var v=(c.items||[]).filter(function(it){var ov=_ovFor(it.n);return !(ov&&ov.outOfStock)&&_hit(it,c.cat);});
+          if(v.length)cats.push({cat:(qWords.length?td[1]+' · ':'')+c.cat,items:v});
+        });
+      });};
+      _collect();
+      if(!cats.length&&qWords.length){_catMode=true;_collect();}
       if(!cats.length){
-        content.innerHTML='<div style="text-align:center;padding:50px 10px;color:#3D3D3D;font-size:13px;font-family:var(--ff);">Nothing in this section right now — check another tab.</div>';
+        content.innerHTML=qWords.length
+          ?'<div style="text-align:center;padding:50px 10px;color:#3D3D3D;font-size:13px;font-family:var(--ff);">No item matches “'+sanitize(S._menuQ)+'” — try another spelling.</div>'
+          :'<div style="text-align:center;padding:50px 10px;color:#3D3D3D;font-size:13px;font-family:var(--ff);">Nothing in this section right now — check another tab.</div>';
         return;
+      }
+      if(qWords.length){
+        var nHit=cats.reduce(function(a,c){return a+c.items.length;},0);
+        var cnt=document.createElement('div');
+        cnt.style.cssText='margin:0 2px 10px;font-size:12px;font-weight:800;color:#3D3D3D;font-family:var(--ff);';
+        cnt.textContent=nHit+' item'+(nHit===1?'':'s')+' found';
+        content.appendChild(cnt);
       }
       cats.forEach(function(c){
         var sec=document.createElement('div');
@@ -5292,6 +5330,8 @@ function renderPrivacy(){
     // zero extra plumbing. OOS items are HIDDEN (owner decision, 2026-07-24).
     else if(params.has('menu')){
       S.view='menu';
+      // 🆕 2026-12-01 — optional prefilled search: hodclub.in/?menu&q=biryani
+      if(params.get('q'))S._menuQ=String(params.get('q')).slice(0,60);
     }
     else if(params.get('tab')==='tables'){
       S._homeTab='tables';
