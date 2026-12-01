@@ -12,59 +12,158 @@
     :root { --bg:#F4F4F0; --ink:#000; --pink:#FF90E8; --green:#23A094; }
     html, body { margin:0; min-height:100%; background:var(--bg); color:var(--ink); font-family:Inter,Arial,sans-serif; }
     body { padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom)); }
-    .shell { width:min(100%, 1040px); margin:0 auto; }
-    header {
-      display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;
-      margin-bottom:12px; padding:14px 16px; background:#fff; border:2px solid var(--ink);
-      border-radius:12px; box-shadow:4px 4px 0 var(--ink);
-    }
-    h1 { margin:0; font-size:clamp(20px,4vw,30px); font-weight:900; letter-spacing:-.5px; }
+    .shell { width:min(100%, 760px); margin:0 auto; }
+    .card { background:#fff; border:2px solid var(--ink); border-radius:12px; box-shadow:4px 4px 0 var(--ink); }
+    header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; padding:14px 16px; }
+    h1 { margin:0; font-size:clamp(20px,5vw,28px); font-weight:900; letter-spacing:-.5px; }
     .sub { margin-top:4px; color:#555; font-size:12px; font-weight:700; }
     .actions { display:flex; gap:8px; flex-wrap:wrap; }
-    .button {
-      display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:9px 14px;
-      border:2px solid var(--ink); border-radius:8px; color:var(--ink); background:var(--pink);
-      text-decoration:none; font-size:12px; font-weight:900; box-shadow:2px 2px 0 var(--ink);
-    }
+    .button { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:8px 12px; border:2px solid var(--ink); border-radius:8px; color:var(--ink); background:var(--pink); text-decoration:none; font-size:12px; font-weight:900; box-shadow:2px 2px 0 var(--ink); }
     .button.secondary { background:#fff; }
-    .menu-panel {
-      min-height:300px; padding:36px 22px; display:flex; flex-direction:column;
-      align-items:center; justify-content:center; text-align:center; background:#fff;
-      border:2px solid var(--ink); border-radius:12px; box-shadow:4px 4px 0 var(--ink);
-    }
-    .menu-panel h2 { margin:0 0 12px; font-size:clamp(20px,4vw,28px); }
-    .menu-panel p { max-width:540px; margin:0 0 22px; color:#555; line-height:1.5; font-weight:700; }
-    footer { padding:16px 4px 0; text-align:center; color:#555; font-size:11px; font-weight:700; }
+    .searchbar { position:sticky; top:8px; z-index:5; padding:10px; margin-bottom:12px; }
+    .searchrow { display:flex; gap:8px; }
+    #q { flex:1; min-width:0; height:48px; padding:0 14px; font-size:17px; font-weight:800; border:2px solid var(--ink); border-radius:8px; background:#fff; color:var(--ink); outline:none; text-transform:uppercase; }
+    #q::placeholder { color:#888; text-transform:none; font-weight:700; }
+    #q:focus { box-shadow:0 0 0 3px var(--pink); }
+    #clear { height:48px; padding:0 14px; border:2px solid var(--ink); border-radius:8px; background:#fff; font-weight:900; font-size:13px; cursor:pointer; }
+    .chips { display:flex; gap:6px; margin-top:8px; overflow-x:auto; padding-bottom:2px; }
+    .chip { flex:none; padding:7px 12px; border:2px solid var(--ink); border-radius:999px; background:#fff; font-weight:900; font-size:12px; cursor:pointer; color:var(--ink); }
+    .chip[aria-pressed="true"] { background:var(--ink); color:#fff; }
+    .count { margin:2px 4px 10px; font-size:12px; font-weight:800; color:#555; }
+    section.cat { margin-bottom:12px; overflow:hidden; }
+    .cathead { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 14px; background:var(--ink); color:#fff; }
+    .cathead h2 { margin:0; font-size:15px; font-weight:900; letter-spacing:.3px; }
+    .units { display:flex; gap:10px; font-size:11px; font-weight:800; color:#ddd; }
+    .units span { min-width:64px; text-align:right; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 14px; border-top:1px solid #e4e4e0; }
+    .row:first-of-type { border-top:0; }
+    .name { font-weight:800; font-size:14px; }
+    .name mark { background:var(--pink); color:inherit; border-radius:3px; padding:0 1px; }
+    .prices { display:flex; gap:10px; font-weight:900; font-size:14px; white-space:nowrap; }
+    .prices span { min-width:64px; text-align:right; }
+    .prices .na { color:#aaa; }
+    .empty { padding:26px 16px; text-align:center; font-weight:800; }
+    .empty p { margin:6px 0 0; color:#555; font-weight:700; font-size:13px; }
+    footer { padding:16px 4px 0; text-align:center; color:#555; font-size:11px; font-weight:700; line-height:1.6; }
     footer a { color:inherit; font-weight:900; }
-    @media (max-width:640px) {
+    @media (max-width:520px) {
       body { padding-left:10px; padding-right:10px; }
-      header { padding:12px; box-shadow:3px 3px 0 var(--ink); }
-      .actions { width:100%; }
-      .button { flex:1; }
-      .menu-panel { min-height:260px; padding:30px 16px; }
+      .actions { width:100%; } .button { flex:1; }
+      .units span, .prices span { min-width:52px; }
+      .name { font-size:13px; }
     }
   </style>
 </head>
 <body>
   <main class="shell">
-    <header>
+    <header class="card">
       <div>
         <h1>H.O.D — FOOD &amp; DRINK MENU</h1>
         <div class="sub">HOUSE OF DOPAMINE · KORAMANGALA</div>
       </div>
-    </header>
-    <section class="menu-panel" aria-labelledby="menu-heading">
-      <h2 id="menu-heading">Explore the food &amp; drink menu</h2>
-      <p>The official menu is a PDF. Open it separately in a new tab or your device’s PDF viewer, or download a copy to keep.</p>
       <div class="actions">
-        <a class="button" href="./HOD-CLUB-FOOD-AND-DRINK.pdf" target="_blank" rel="noopener">OPEN FULL SCREEN</a>
-        <a class="button secondary" href="./HOD-CLUB-FOOD-AND-DRINK.pdf" download>DOWNLOAD PDF</a>
+        <a class="button" href="./HOD-CLUB-FOOD-AND-DRINK.pdf" target="_blank" rel="noopener">FULL MENU PDF</a>
+        <a class="button secondary" href="./HOD-CLUB-FOOD-AND-DRINK.pdf" download>DOWNLOAD</a>
       </div>
-    </section>
+    </header>
+
+    <div class="searchbar card" role="search">
+      <div class="searchrow">
+        <input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="🔍 Search drink or dish" aria-label="Search the menu" />
+        <button id="clear" type="button" hidden>CLEAR</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filter menu"></div>
+    </div>
+
+    <div class="count" id="count" aria-live="polite"></div>
+    <div id="list"></div>
+
     <footer>
-      Prices shown in the official menu PDF. For same-night availability, call
-      <a href="tel:+919686444906">+91 96864 44906</a>.
+      Prices in ₹, as in the official menu PDF. Taxes and service charge extra as applicable.<br />
+      For same-night availability, call <a href="tel:+919686444906">+91 96864 44906</a>.
     </footer>
   </main>
+<script>
+const MENU=[
+["BEER","DRINKS",2,["330ml"],[["CORONA",540],["HOEGARDEN",490],["HEINIKEN",490],["CARSLBERG",370],["TUBORG",370],["BUDWISER MAGNUM",430],["BUDWISER PREMIUM",370],["KINGFISHER ULTRA MAX",430],["KINGFISHER ULTRA",370],["BRO CODE",450],["PANTHERA",270],["JALLY",320]]],
+["BREEZERS","DRINKS",2,["330ml"],[["CRANBEERY",422]]],
+["SINGLE MALT WHISKEY","DRINKS",2,["30ml","FULL BOTTLE"],[["JACK DANIEL SINGLE BARREL",900,17900],["GLENLIVET 12YRS",898,17860],["GLENFIDDICH 12YRS",830,16500],["JURA",790,15700],["LAPHROAIGH 10YRS",785,15600],["PAUL JHON MITHUNA",2250,45000],["PAUL JHON NIRVANA",509,10080],["PAUL JOHN BRILLIANCE",509,10080]]],
+["AMERICAN / IRISH WHISKEY","DRINKS",2,["30ml","FULL BOTTLE"],[["JACK DANIELS",719,14380],["JIM BEAM",530,10500],["JAMESON",539,10680]]],
+["SCOTCH / IMFL WHISKEY","DRINKS",3,["30ml","FULL BOTTLE"],[["JW BLACK LABEL",630,12600],["JW DOUBLE BLACK",882,17540],["JW RED LABEL",530,9500],["JW BLONDE",530,10500],["CHIVAS REGAL 12YRS",803,15960],["BLACK & WHITE",410,8200],["TEACHERS 50",420,8300],["TEACHERS HIGHLAND CREAM",350,6900],["BLACK DOG GOLD REVERSE",500,9900],["100 PIPERS",390,7700],["BLENDERS PRIDE",310,6100],["BLACK BOTTLE",490,9700],["DEWARS 12 YRS",690,13800],["DEWARS WHITE LABEL",390,7700],["SCOTTISH LEADER",350,6900],["OAK SMITH",297,5840]]],
+["GIN","DRINKS",3,["30ml","FULL BOTTLE"],[["BOMBAY SAPPHIRE",588,11660],["GREAT INDIAN GIN",530,10500],["BEEFEATER",490,9700]]],
+["VODKA","DRINKS",3,["30ml","FULL BOTTLE"],[["GREY GOOSE",875,17400],["BELUGA",1130,22500],["STOLI",580,11500],["ABSOLUT",440,8700],["SMIRNOFF RED",380,7500],["SMIRNOFF MANGO MIRCHI",380,7500],["SMIRNOFF MINTY JAMUN",380,7500]]],
+["RUM","DRINKS",4,["30ml","FULL BOTTLE"],[["BACARDI WHITE",350,6900],["BACARDI LEMON",350,6900],["BACARDI ORANGE",350,6900],["OLD MONK COFFE",382,7540],["OLD MONK DARK",210,4100]]],
+["COGNAC / BRANDY","DRINKS",4,["30ml","FULL BOTTLE"],[["MORPHEUS XO",310,6100],["MANSION HOUSE",250,4900]]],
+["TEQUILA","DRINKS",4,["30ml","FULL BOTTLE"],[["PATRON SILVER",1267,25240],["CAMINO SILVER",480,9500],["DESMONDJI 51",530,9500]]],
+["LIQUOR","DRINKS",4,["30ml","FULL BOTTLE"],[["JAGERMIESTER",780,15500],["BAILEYS IRISH CREAM",555,10420],["ABSENTE",555,10420],["KHALUA",430,8500],["SAMBUCCA",430,8500]]],
+["IMPORTED & DOMESTIC WINES","DRINKS",4,["30ml","FULL BOTTLE"],[["JACOB GREEK RED",690,3450],["JACOB GREEK WHITE",690,3450],["SULA RED",575,null],["SULA WHITE",480,2400],["SULA ROSE",551,null]]],
+["SPARKLING WINES","DRINKS",4,["30ml","FULL BOTTLE"],[["CHANDON BRUT",null,4510],["SULA BRUT",null,3525]]],
+["SHOOTERS","DRINKS",5,[""],[["SIX WONDERS",1999],["HOD SPECIAL SHOOTERS",227],["JAGER BOMB",800],["KAMAKAZI",430]]],
+["FLAMERS","DRINKS",5,[""],[["FLAMING LAMBORGINI",2500],["HOD ON FIRE",2500]]],
+["COCKTAILS","DRINKS",5,[""],[["LONG ISLAND ICE TEA",800],["LONG BEACH ICE TEA",800],["BULL FROG",850],["WHISKEY SOUR",570],["COSMOPOLATIAN",570]]],
+["AERATED BEVERAGES","SOFT DRINKS",5,[""],[["RED BULL",350],["GINGER ALE",170],["TONIC WATER",170],["DIET COKE",150],["FRESH LIME SODA",200],["FRESH LIME WATER",150],["CANNED JUICES",170],["COKE",100],["SPRITE",100],["SODA",75]]],
+["BAR BITES","FOOD",7,[""],[["GREEN SALAD","199"],["BOOSTER SALAD VEG/NON VEG","235/299"],["NIPATTU AVOCADO CHAT","329"],["FRENCH FRY SALTED/PERI PERI","235/285"],["PEANUT MASALA","199"],["EGG BHURJI","199"],["PIZZAS VEG/NON VEG","516/629"],["CORN SALT & PEPPER","295"],["CHICKEN KABAB","401"],["GUNTUR CHICKEN TIKKA","405"],["NATTI STYLE CHICKEN PEPPER DRY","459"],["BEER CHILLI CHICKEN","401"],["CHICKEN LOLLIPOP","399"]]],
+["COASTAL","FOOD",7,[""],[["BABY CORN RAWA FRY","299"],["SILVER FISH RAVA/TAWA","499"],["KANE RAVA FRY/TAWA","499"],["ANJAL RAVA FRY/TAWA","499"],["POMPRET RAVA FRY/TAWA","499"]]],
+["MAIN COURSE","FOOD",7,[""],[["NATTI CHICKEN BIRYANI/MUTTON","299/349"],["HEYDARBADI CHICKEN BIRYANI/MUTTON","401/520"],["ALFREDO VEG/NONVEG","509/509"],["ARRABIATA VEG/NONVEG","399/509"]]]
+];
+
+// Extra words so common spellings still find the item (search only; names stay as printed).
+const ALIAS = {
+  "HEINIKEN":"heineken","HOEGARDEN":"hoegaarden","CARSLBERG":"carlsberg","BUDWISER MAGNUM":"budweiser","BUDWISER PREMIUM":"budweiser",
+  "JALLY":"jolly","CRANBEERY":"cranberry breezer","LAPHROAIGH 10YRS":"laphroaig","PAUL JHON MITHUNA":"paul john","PAUL JHON NIRVANA":"paul john",
+  "JW BLACK LABEL":"johnnie walker","JW DOUBLE BLACK":"johnnie walker","JW RED LABEL":"johnnie walker","JW BLONDE":"johnnie walker",
+  "JAGERMIESTER":"jagermeister jäger","KHALUA":"kahlua","SAMBUCCA":"sambuca","ABSENTE":"absinthe","OLD MONK COFFE":"coffee",
+  "JACOB GREEK RED":"jacobs creek","JACOB GREEK WHITE":"jacobs creek","KAMAKAZI":"kamikaze","FLAMING LAMBORGINI":"lamborghini",
+  "COSMOPOLATIAN":"cosmopolitan","LONG ISLAND ICE TEA":"liit iced","LONG BEACH ICE TEA":"lbit iced","JAGER BOMB":"jaeger jägerbomb",
+  "POMPRET RAVA FRY/TAWA":"pomfret fish","KANE RAVA FRY/TAWA":"lady fish","ANJAL RAVA FRY/TAWA":"seer fish kingfish","SILVER FISH RAVA/TAWA":"fish",
+  "HEYDARBADI CHICKEN BIRYANI/MUTTON":"hyderabadi biryani","NATTI CHICKEN BIRYANI/MUTTON":"biryani","ALFREDO VEG/NONVEG":"pasta white sauce",
+  "ARRABIATA VEG/NONVEG":"pasta red sauce arrabbiata","PIZZAS VEG/NON VEG":"pizza","FRENCH FRY SALTED/PERI PERI":"fries chips","DIET COKE":"coca cola",
+  "COKE":"coca cola","RED BULL":"energy drink","CHICKEN KABAB":"kebab","NIPATTU AVOCADO CHAT":"chaat","MORPHEUS XO":"brandy","MANSION HOUSE":"brandy"
+};
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const squash = s => norm(s).replace(/ /g,"");
+const rows = [];
+MENU.forEach(([cat, group, page, units, items]) => items.forEach(([name, a, b]) => {
+  rows.push({ cat, group, page, units, name, prices: units.length === 2 ? [a, b] : [a],
+    hay: norm(name + " " + cat + " " + group + " " + (ALIAS[name] || "")), hayS: squash(name + " " + (ALIAS[name] || "")) });
+}));
+const GROUPS = ["ALL", "DRINKS", "FOOD", "SOFT DRINKS"];
+let group = "ALL";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function highlight(name, words) {
+  let out = esc(name);
+  words.forEach(w => { if (w.length < 2) return; const re = new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"); out = out.replace(re, "<mark>$1</mark>"); });
+  return out;
+}
+function render() {
+  const raw = $("q").value; const qn = norm(raw); const words = qn ? qn.split(" ") : [];
+  const qs = squash(raw);
+  $("clear").hidden = !raw;
+  const hits = rows.filter(r => (group === "ALL" || r.group === group) &&
+    (!words.length || words.every(w => r.hay.includes(w)) || (qs.length >= 3 && r.hayS.includes(qs))));
+  const byCat = new Map();
+  hits.forEach(r => { if (!byCat.has(r.cat)) byCat.set(r.cat, []); byCat.get(r.cat).push(r); });
+  let html = "";
+  byCat.forEach((list, cat) => {
+    const units = list[0].units;
+    html += '<section class="cat card"><div class="cathead"><h2>' + esc(cat) + '</h2><div class="units">' +
+      units.map(u => '<span>' + esc(u) + '</span>').join("") + '</div></div>' +
+      list.map(r => '<div class="row"><div class="name">' + highlight(r.name, words) + '</div><div class="prices">' +
+        r.prices.map(p => p == null ? '<span class="na">—</span>' : '<span>₹' + esc(p) + '</span>').join("") + '</div></div>').join("") +
+      '</section>';
+  });
+  if (!hits.length) html = '<div class="empty card">No match for “' + esc(raw) + '”<p>Try another spelling, or open the full menu PDF above.</p></div>';
+  $("list").innerHTML = html;
+  $("count").textContent = raw || group !== "ALL" ? hits.length + " item" + (hits.length === 1 ? "" : "s") + " found" : rows.length + " items · type to search";
+}
+$("chips").innerHTML = GROUPS.map(g => '<button class="chip" type="button" data-g="' + g + '" aria-pressed="' + (g === group) + '">' + g + '</button>').join("");
+$("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; group = b.dataset.g;
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.g === group))); render(); });
+$("q").addEventListener("input", render);
+$("clear").addEventListener("click", () => { $("q").value = ""; render(); $("q").focus(); });
+const pre = new URLSearchParams(location.search).get("q"); if (pre) $("q").value = pre;
+render();
+</script>
 </body>
 </html>
